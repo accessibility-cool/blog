@@ -105,6 +105,10 @@ export const pageQuery = `*[_type == "page" && slug.current == "${slug}"][0]`;
 - Project only the fields the UI, meta or JSON-LD actually use
 - Dereference what you render (`authors[]->{…}`, `asset->{ … metadata { lqip, dimensions } }`)
 - Posts always go through `livePostFilter` (slugged and `publishedAt <= now()`)
+- `livePostFilter` hides a future-dated post from **the site only**. The dataset is world-readable,
+  so a published document is public on Sanity's API the moment it is published, whatever its
+  `publishedAt`. To embargo a post, keep it a draft or schedule it with Releases / Scheduled
+  Publishing — never publish early with a future date
 
 ## Types Live in `packages/data/src/types`
 

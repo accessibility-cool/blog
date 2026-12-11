@@ -77,10 +77,12 @@ export const getLangLabel = (lang: string) => {
  */
 export const safeHref = (href: unknown): string | null => {
 	if (typeof href !== 'string') return null;
-	const value = href.trim();
+	// Browsers drop tabs and newlines inside a URL, so `/<tab>/host` would become `//host`
+	const value = href.replace(/[\t\n\r]/g, '').trim();
 	if (!value) return null;
-	// Site-relative path or in-page fragment — but not protocol-relative `//host`
-	if ((value.startsWith('/') && !value.startsWith('//')) || value.startsWith('#')) return value;
+	// Site-relative path or in-page fragment — but not protocol-relative `//host`, nor `/\host`,
+	// which browsers also read as `//host`
+	if (/^\/(?![/\\])/.test(value) || value.startsWith('#')) return value;
 	try {
 		const { protocol } = new URL(value);
 		return ['http:', 'https:', 'mailto:', 'tel:'].includes(protocol) ? value : null;

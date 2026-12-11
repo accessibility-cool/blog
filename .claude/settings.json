@@ -36,7 +36,6 @@
 			"Bash(pnpm --filter @a11y.cool/utils test:unit:*)",
 			"Bash(pnpm --filter @a11y.cool/ui lint:*)",
 			"Bash(turbo run:*)",
-			"Bash(npx svelte-check:*)",
 			"Bash(npm view:*)",
 			"Bash(./link-agent-skills.sh --check)",
 			"Bash(git status:*)",

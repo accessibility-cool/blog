@@ -114,7 +114,7 @@ class={`text-${size}`}      // WRONG — Tailwind scans for literal strings
 // Fix: the accessibleImage needs alt text in the Studio, or is marked decorative (alt="" is right).
 
 // ❌ /blog, /rss.xml return 404 in dev
-// Cause: PUBLIC_BLOG_ENABLED is not 'true'. hooks.server.ts gates the whole /blog subtree.
+// Cause: PUBLIC_BLOG_ENABLED is not 'true'. routes/blog/+layout.ts gates the whole /blog subtree.
 ```
 
 ### Bits UI

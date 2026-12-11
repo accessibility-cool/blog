@@ -31,5 +31,5 @@ export const getAbout = query(async () => fetchOr<AboutQueryResult>('about', nul
  * unauthenticated endpoint whose argument becomes a GROQ parameter.
  */
 export const getPage = query(v.pipe(v.string(), v.maxLength(SLUG_MAX_LENGTH)), async (slug) =>
-	fetchOr<PageQueryResult>(`page "${slug}"`, null, pageQuery, { slug })
+	fetchOr<PageQueryResult>(`page ${JSON.stringify(slug)}`, null, pageQuery, { slug })
 );
