@@ -6,6 +6,12 @@ packages:
 overrides:
   '@vercel/frameworks>js-yaml': ^3.15.2
   '@vercel/frameworks>smol-toml': ^1.9.0
+  # Same-major security fixes for dev tooling (eslint, Sanity CLI); drop once upstream moves past them.
+  # Not overridden — each fix is a major bump inside the Sanity CLI: tar@7 (→8), css-what@6 (→8),
+  # minimatch@10 (→11). Revisit when `pnpm audit` shows sanity has moved.
+  'cross-spawn@7': ^7.1.2
+  'ws@8': ^8.23.0
+  'minimatch@11': ^11.0.10
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:

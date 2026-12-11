@@ -60,7 +60,7 @@ apps/
       env.ts                   defineEnvVars — every env var the app reads via $app/env/*
       global.css               Tailwind v4 entry + @a11y.cool/ui globals
       app.d.ts                 App.PageData augmentation (pageMetaTags, jsonLd)
-      hooks.server.ts          Security headers + route gating (blog feature flag)
+      hooks.server.ts          Security headers (never throws — gating lives in loads)
     tests/seo.spec.ts          Playwright SEO suite
     tests/security.spec.ts     Playwright headers + CSP suite (no violations on any page)
     kit.config.ts              Kit options (adapter-netlify, csp, remoteFunctions, async) → sveltekit()
@@ -199,8 +199,8 @@ The Studio deploys separately with `pnpm --filter @a11y.cool/cms deploy`
 `pnpm --filter @a11y.cool/cms deploy-schema`.
 
 The blog section is gated by `PUBLIC_BLOG_ENABLED` (declared in `apps/blog/src/env.ts` with
-`defineEnvVars`, read via `$app/env/public` in `#lib/features.ts`). `hooks.server.ts` returns 404 for
-`/blog/*` when it is off, `getNavItems()` hides the nav entry, and the sitemap, `llms.txt` and
+`defineEnvVars`, read via `$app/env/public` in `#lib/features.ts`). `routes/blog/+layout.ts` returns 404
+for `/blog/*` when it is off, `getPosts`/`getPost` return empty, `getNavItems()` hides the nav entry, and the sitemap, `llms.txt` and
 `/rss.xml` drop blog URLs. Keep all of them in sync when adding a gated section. Every new env var
 must be declared in `src/env.ts`.
 

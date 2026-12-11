@@ -144,7 +144,10 @@ If the new section should be feature-flagged like `/blog`:
 1. Declare the variable in `apps/blog/src/env.ts` (`defineEnvVars`, `public: true`,
    `v.optional(v.string())`) and add the flag reader to `apps/blog/src/lib/features.ts`
    (`import { … } from '$app/env/public'`)
-2. Gate the subtree in `apps/blog/src/hooks.server.ts` with `error(404, 'Not found')`
+2. Gate the subtree in a `+layout.ts` at its root with `error(404, 'Not found')` (see
+   `routes/blog/+layout.ts`), and make the section's remote functions return their empty value when
+   the flag is off — they are served from `/_app/remote/…`, so the route gate never sees them.
+   Never gate in `hooks.server.ts`: an error thrown in `handle` skips the security headers
 3. Add/remove the nav entry in `getNavItems()`
 4. Drop the section's URLs from `sitemap.xml`, `llms.txt` (and any feed) when the flag is off
 

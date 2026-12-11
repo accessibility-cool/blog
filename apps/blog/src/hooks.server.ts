@@ -1,5 +1,3 @@
-import { error } from '@sveltejs/kit';
-import { isBlogEnabled } from '#lib/features.ts';
 import type { Handle } from '@sveltejs/kit/hooks';
 
 /** Sent on every response the server renders — pages, crawl files, remote functions. */
@@ -19,11 +17,11 @@ const SECURITY_HEADERS: Record<string, string> = {
  */
 const NON_PAGE_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
+/**
+ * Never throw here: an error thrown in `handle` skips the header loop below.
+ * Route gating (the blog flag) lives in loads and remote functions instead.
+ */
 export const handle: Handle = async ({ event, resolve }) => {
-	if (!isBlogEnabled() && event.url.pathname.startsWith('/blog')) {
-		error(404, 'Not found');
-	}
-
 	const response = await resolve(event);
 
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {

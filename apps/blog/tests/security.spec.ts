@@ -73,6 +73,15 @@ test.describe('pages', () => {
 		expect(response!.headers()['x-frame-options']).toBe('DENY');
 		expect(response!.headers()['content-security-policy']).toMatch(/'nonce-[^']+'/);
 	});
+
+	// A 404 raised in a load (unknown post) must still pass through the hook's header loop
+	test('a 404 from a load is covered too', async ({ page }) => {
+		const response = await page.goto('/blog/this-post-does-not-exist');
+		expect(response!.status()).toBe(404);
+		for (const [name, value] of Object.entries(SHARED_HEADERS)) {
+			expect(response!.headers()[name], name).toBe(value);
+		}
+	});
 });
 
 test.describe('non-page responses', () => {
