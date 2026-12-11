@@ -17,11 +17,11 @@
 		"@a11y.cool/typescript-config": "workspace:*",
 		"prettier": "^3.10.2",
 		"prettier-plugin-svelte": "^4.2.0",
-		"turbo": "^2.11.13",
+		"turbo": "^2.11.14",
 		"typescript": "6.0.3",
-		"@types/node": "^26.6.11"
+		"@types/node": "^26.6.12"
 	},
-	"packageManager": "pnpm@12.26.0",
+	"packageManager": "pnpm@12.29.0",
 	"engines": {
 		"node": ">=22"
 	}

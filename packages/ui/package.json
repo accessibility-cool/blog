@@ -23,11 +23,11 @@
 		"@a11y.cool/typescript-config": "workspace:*",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@tailwindcss/vite": "^4.3.5",
-		"@turbo/gen": "^2.11.13",
-		"@types/node": "^26.6.11",
+		"@turbo/gen": "^2.11.14",
+		"@types/node": "^26.6.12",
 		"autoprefixer": "^10.7.1",
 		"eslint": "^10.16.0",
-		"svelte": "^5.60.0",
+		"svelte": "^5.60.2",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^6.0.3"
 	},
@@ -36,7 +36,7 @@
 		"@a11y.cool/utils": "workspace:*",
 		"@portabletext/svelte": "^4.0.1",
 		"@portabletext/types": "^4.0.3",
-		"bits-ui": "^2.22.0",
+		"bits-ui": "^2.24.0",
 		"highlight.js": "^11.12.0",
 		"phosphor-svelte": "^3.1.1"
 	}
