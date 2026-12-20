@@ -65,6 +65,8 @@ a11y-exceptions.json        # REPO-SPECIFIC: time-boxed waivers ([] when none)
       — logged-in routes are deferred to v1.1 through expiring skips.
     - `beforeNavigate` if the theme is stored (e.g. `({ colorScheme }) => \`localStorage.theme='${colorScheme}'\``).
 6. `echo '[]' > a11y-exceptions.json`. Ignore `test-results/` and `playwright-report/`.
+   Add `/a11y/` and `/.github/workflows/a11y.yml` to `.prettierignore` (and any other
+   formatter's ignore file) so the kit stays byte-identical across repos.
 7. Delete old per-package `check-a11y` scripts / CI jobs; the workflow runs `pnpm check-a11y`.
 8. Run `pnpm a11y:kit && pnpm check-a11y && pnpm a11y` locally, fix findings, open a PR.
 9. Make `a11y` a required status check on `dev`/`main`.
