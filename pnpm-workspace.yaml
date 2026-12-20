@@ -4,6 +4,8 @@ packages:
 # Security fixes within the same major for deps the Sanity CLI pins exactly
 # (via @vercel/frameworks). Drop each once `pnpm why` shows upstream moved past it.
 overrides:
+  # a11y gate: axe-core pinned exactly (a bump can surface new violations; see a11y/README.md).
+  axe-core: 4.14.1
   '@vercel/frameworks>js-yaml': ^3.15.2
   '@vercel/frameworks>smol-toml': ^1.9.0
   # Same-major security fixes for dev tooling (eslint, Sanity CLI); drop once upstream moves past them.

@@ -136,8 +136,15 @@ Manual checks before calling UI work done:
 - [ ] Toggle OS dark mode — contrast holds in both themes
 - [ ] Enable "Reduce motion" — no animation runs, nothing stays invisible
 
-> An automated axe pass exists in `.github/workflows/ci.yml` but is **commented out** and points at a
-> non-existent `apps/portfolio`. Re-enabling it for `apps/blog` is worthwhile if you touch CI.
+Automated gate (CI job `a11y`, blocking — see [`a11y/README.md`](../../../a11y/README.md)):
+
+```bash
+pnpm check-a11y                          # svelte-check, every a11y_* warning as an error
+PUBLIC_BLOG_ENABLED=true pnpm a11y       # axe (WCAG 2.2 AA + best-practice) + keyboard, prod build
+```
+
+A new page needs an entry in `a11y.config.ts`, or the gate fails. Never edit files in `a11y/` —
+the kit is shared verbatim across repos.
 
 ## Reference Docs
 
