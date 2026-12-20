@@ -153,7 +153,7 @@ class={`text-${size}`}      // WRONG — Tailwind scans for literal strings
 
 // ❌ Page renders but has no meta tags / JSON-LD
 // Fix: return `pageMetaTags` (resolvePageMeta) and `jsonLd` from load — +layout.svelte merges the
-//      tags onto baseMetaTags and renders the graph once. Playwright: tests/seo.spec.ts
+//      tags onto defaultMetaTags(page.url) and renders the graph once. Playwright: tests/seo.spec.ts
 
 // ❌ CSP blocks a script/font/image ("violates the following Content Security Policy directive")
 // Fix: the page CSP is `csp` in apps/blog/kit.config.ts — not netlify.toml, _headers or hooks.

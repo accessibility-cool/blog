@@ -1,10 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { PostInfo, RichText } from '@a11y.cool/ui';
-	import { animate, getAnimateInitialClass } from '@a11y.cool/utils';
 	import { dimensionsOf, urlFor } from '@a11y.cool/data';
-
-	const animateInitial = getAnimateInitialClass();
 
 	let { data }: { data: PageData } = $props();
 
@@ -13,12 +10,9 @@
 	let imageSize = $derived(dimensionsOf(image));
 </script>
 
-<section
-	class="col-span-12 col-start-1 flex justify-center {animateInitial}"
-	use:animate={{ delay: 100, triggerOnMount: true }}
->
+<section class="col-span-12 col-start-1 flex justify-center animate-entry" style="--d: 100ms">
 	<article class="pt-10 max-w-[580px] w-full">
-		<header class="mb-8 {animateInitial}" use:animate={{ delay: 150, triggerOnMount: true }}>
+		<header class="mb-8 animate-entry" style="--d: 150ms">
 			<h1 class="text-4xl font-bold mb-4">{post.title}</h1>
 			<PostInfo
 				authors={post.authors}
@@ -32,7 +26,7 @@
 		</header>
 
 		{#if urlFor(image)}
-			<figure class="mb-8 {animateInitial}" use:animate={{ delay: 200, triggerOnMount: true }}>
+			<figure class="mb-8 animate-entry" style="--d: 200ms">
 				<img
 					src={urlFor(image, 1200)}
 					srcset="{urlFor(image, 600)} 600w, {urlFor(image, 1200)} 1200w, {urlFor(
@@ -52,7 +46,7 @@
 			</figure>
 		{/if}
 
-		<div class={animateInitial} use:animate={{ delay: 250, triggerOnMount: true }}>
+		<div class="animate-entry" style="--d: 250ms">
 			<RichText value={post.body} />
 		</div>
 

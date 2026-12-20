@@ -34,27 +34,25 @@ Consequences:
 
 `prefers-reduced-motion: reduce` is honoured in three places — keep all three working:
 
-1. `globals.css` neutralises every `animate-*` and `animate-initial-*` class. The
-   `@media (prefers-reduced-motion: reduce)` block **must stay after** the `.animate-initial*`
-   rules: same specificity, so source order decides — moved above them, `opacity: 0` wins and every
-   animated section stays invisible for reduced-motion users
-2. The `animate` action in `@a11y.cool/utils` returns a no-op before observing anything
+1. `globals.css` defines `.animate-entry` only inside `@media (prefers-reduced-motion: no-preference)`
+2. Other decorative animations (the hero annotations) sit behind Tailwind's `motion-safe:` variant
 3. `Eyes.svelte` checks `matchMedia('(prefers-reduced-motion: reduce)')` for its JS-driven motion
 
 Any new JS-driven motion must add its own `matchMedia` guard — CSS-only rules cannot stop it.
 
-```svelte
-<script lang="ts">
-	import { animate, getAnimateInitialClass } from '@a11y.cool/utils';
-	const initial = getAnimateInitialClass('fly-in-up');
-</script>
+Page sections enter with the pure-CSS `animate-entry` class; stagger them with a `--d` delay:
 
-<section use:animate={{ delay: 100 }} class={initial}>…</section>
+```svelte
+<section class="col-span-12 animate-entry" style="--d: 100ms">…</section>
+<li class="animate-entry" style="--d: {250 + index * 100}ms">…</li>
 ```
 
-`getAnimateInitialClass()` must be on the same node as `use:animate` — it supplies the hidden state in
-the SSR HTML. Without it the element flashes visible before hydration; with it but **without** the
-action, the element stays permanently invisible for users with JS disabled.
+It needs no JS and hides nothing: the animation only exists inside
+`@media (prefers-reduced-motion: no-preference)`, and its `fly-in-up` keyframe ends fully opaque — so
+content is visible with JS disabled, before hydration, and under reduced motion
+(`tests/visibility.spec.ts` asserts all three). Never reintroduce a JS-revealed hidden state
+(`opacity: 0` in the SSR HTML that a script removes). The keyframe starts at `opacity: 0.01`, not
+`0`: Chrome never records a first contentful paint for content that starts at exactly 0.
 
 ## Semantics First
 

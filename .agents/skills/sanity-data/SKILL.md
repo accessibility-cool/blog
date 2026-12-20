@@ -133,31 +133,38 @@ Inside `packages/data`, modules import each other by package name (`@a11y.cool/d
 
 ## Fetching: Remote Functions + the Degradation Contract
 
-Fetching happens in `*.remote.ts` files next to the routes, using `query()` from `$app/server`.
+Fetching happens in `*.remote.ts` files next to the routes, using `prerender()` from `$app/server`
+with `{ dynamic: true }`: results are built into static files the CDN serves (pages are prerendered
+too), and `dynamic` keeps a runtime fallback for inputs the build never saw. Content changes reach
+the site through a rebuild — a Sanity webhook calls a Netlify build hook (configured outside the repo).
 Every call goes through `fetchOr()` (`apps/blog/src/lib/sanity.server.ts`), which **never throws**:
 on any error it `console.warn`s and returns the fallback (`null` for a document, `[]` for a list).
 That keeps the site rendering its empty states when Sanity is down.
 
 ```ts
 // ✅ apps/blog/src/routes/blog/data.remote.ts
-import { query } from '$app/server';
+import { prerender } from '$app/server';
 import * as v from 'valibot';
 import { postQuery, postsQuery, SLUG_MAX_LENGTH } from '@a11y.cool/data/sanity/queries';
 import type { PostQueryResult, PostsQueryResult } from '@a11y.cool/data/sanity/sanity.types';
 import { fetchOr } from '#lib/sanity.server.ts';
 
-export const getPosts = query(async () => fetchOr<PostsQueryResult>('posts', [], postsQuery));
+export const getPosts = prerender(async () => fetchOr<PostsQueryResult>('posts', [], postsQuery), {
+	dynamic: true
+});
 
-export const getPost = query(v.pipe(v.string(), v.maxLength(SLUG_MAX_LENGTH)), async (slug) =>
-	fetchOr<PostQueryResult>(`post "${slug}"`, null, postQuery, { slug })
+export const getPost = prerender(
+	v.pipe(v.string(), v.maxLength(SLUG_MAX_LENGTH)),
+	async (slug) => fetchOr<PostQueryResult>(`post "${slug}"`, null, postQuery, { slug }),
+	{ dynamic: true }
 );
 ```
 
 ```ts
 // ❌ Throws on an outage → 500 instead of an empty state
-export const getPost = query(v.string(), async (slug) => client.fetch(postQuery, { slug }));
+export const getPost = prerender(v.string(), async (slug) => client.fetch(postQuery, { slug }));
 // ❌ Unvalidated, unbounded argument — remote functions are public HTTP endpoints
-export const getPost = query('unchecked', async (slug) => …);
+export const getPost = prerender('unchecked', async (slug) => …);
 ```
 
 - Every remote function with an argument validates it with valibot; slugs are capped at
@@ -171,7 +178,7 @@ export const getPost = query('unchecked', async (slug) => …);
 
 Pages use **universal `+page.ts`** loads (there are no `+page.server.ts` files) that call the remote
 functions, then return `pageMetaTags` and `jsonLd`. Both are declared on `App.PageData` in
-`apps/blog/src/app.d.ts`; the root layout renders `<MetaTags>` (deep-merged onto `baseMetaTags`)
+`apps/blog/src/app.d.ts`; the root layout renders `<MetaTags>` (deep-merged onto `defaultMetaTags(page.url)`)
 and exactly one `<JsonLd>`.
 
 ```ts
@@ -253,7 +260,7 @@ pure `renderSitemap` / `renderLlmsTxt` / `renderRss` in `packages/utils/src/`. T
 2. **`packages/data/src/sanity/queries.ts`** — add/extend a `defineQuery` projection
 3. **`pnpm generate:types`** — commit `schema.json` + `sanity.types.ts`
 4. **`packages/data/src/types/`** — re-export the result type; add to `src/index.ts`
-5. **`apps/blog/src/routes/…/data.remote.ts`** — `query()` + valibot + `fetchOr`
+5. **`apps/blog/src/routes/…/data.remote.ts`** — `prerender(…, { dynamic: true })` + valibot + `fetchOr`
 6. **`+page.ts`** — call it, return `pageMetaTags` (`resolvePageMeta`) and a `jsonLd` graph (or
    none, for noindex)
 7. **`+page.svelte`** — render with `@a11y.cool/ui`; rich text through `RichText`

@@ -62,7 +62,8 @@ test.describe('meta tags', () => {
 	}) => {
 		await page.goto('/');
 		const url = await page.locator('meta[property="og:image"]').first().getAttribute('content');
-		const response = await request.get(url!);
+		// og:image is absolute on the production origin (kit paths.origin); fetch it from this build
+		const response = await request.get(new URL(url!).pathname);
 		expect(response.status()).toBe(200);
 		const body = await response.body();
 		expect([...body.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);

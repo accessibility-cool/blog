@@ -1,8 +1,5 @@
 <script lang="ts">
 	import { MemberCard } from '@a11y.cool/ui';
-	import { animate, getAnimateInitialClass } from '@a11y.cool/utils';
-
-	const animateInitial = getAnimateInitialClass();
 	import type { PageData } from './$types';
 	import { PersonSimpleCircle } from 'phosphor-svelte';
 
@@ -12,8 +9,8 @@
 
 {#if about}
 	<section
-		class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 {animateInitial}"
-		use:animate={{ delay: 100, triggerOnMount: true }}
+		class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 animate-entry"
+		style="--d: 100ms"
 	>
 		<div class="flex flex-col justify-center items-center py-24">
 			<h1 class="text-center mb-8 text-teasered">{about.title || 'About'}</h1>
@@ -27,8 +24,8 @@
 
 	{#if about.members?.length}
 		<section
-			class="col-span-12 col-start-1 lg:col-span-12 lg:col-start-1 xl:col-span-8 xl:col-start-3 my-16 md:my-24 lg:my-32 {animateInitial}"
-			use:animate={{ delay: 250, triggerOnMount: true }}
+			class="col-span-12 col-start-1 lg:col-span-12 lg:col-start-1 xl:col-span-8 xl:col-start-3 my-16 md:my-24 lg:my-32 animate-entry"
+			style="--d: 250ms"
 		>
 			{#if about.membersHeadline}
 				<div class="grid grid-cols-12">
@@ -42,10 +39,7 @@
 			{#if about.members?.length}
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
 					{#each about.members as member, index (member._id)}
-						<div
-							class={animateInitial}
-							use:animate={{ delay: 350 + index * 100, triggerOnMount: true }}
-						>
+						<div class="animate-entry" style="--d: {350 + index * 100}ms">
 							<MemberCard {member} />
 						</div>
 					{/each}
@@ -56,8 +50,8 @@
 
 	{#if about.outroHeadline && about.outroDescription}
 		<section
-			class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 {animateInitial}"
-			use:animate={{ delay: 550, triggerOnMount: true }}
+			class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 animate-entry"
+			style="--d: 550ms"
 		>
 			<div class="flex flex-col justify-center items-center py-24">
 				<PersonSimpleCircle size={128} weight="light" aria-hidden="true" class="pb-8" />

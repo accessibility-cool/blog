@@ -1,7 +1,4 @@
 <script lang="ts">
-	import { animate, getAnimateInitialClass } from '@a11y.cool/utils';
-
-	const animateInitial = getAnimateInitialClass();
 	import { Warning } from 'phosphor-svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -24,8 +21,8 @@
 
 <!-- Error page with accessibility considerations -->
 <section
-	class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 {animateInitial}"
-	use:animate={{ delay: 100, triggerOnMount: true }}
+	class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 animate-entry"
+	style="--d: 100ms"
 	role="main"
 	aria-labelledby="error-title"
 	aria-describedby="error-message"

@@ -75,17 +75,11 @@ return { page, pageMetaTags };
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { RichText } from '@a11y.cool/ui';
-	import { animate, getAnimateInitialClass } from '@a11y.cool/utils';
 
 	let { data }: { data: PageData } = $props();
-
-	const animateInitial = getAnimateInitialClass();
 </script>
 
-<section
-	class="col-span-12 col-start-1 flex justify-center {animateInitial}"
-	use:animate={{ delay: 100, triggerOnMount: true }}
->
+<section class="col-span-12 col-start-1 flex justify-center animate-entry" style="--d: 100ms">
 	<article class="max-w-[580px] w-full space-y-4 py-12 md:py-24">
 		<h1>{data.page?.title || '…'}</h1>
 		{#if data.page?.body?.length}
@@ -103,7 +97,7 @@ A plain Sanity `page` (title + body) can reuse `#lib/LegalPage.svelte` outright:
 Notes:
 
 - Do **not** add `<svelte:head><title>` — SEO is handled by `svelte-meta-tags`. Return
-  `pageMetaTags` from `load` and `+layout.svelte` merges it with `baseMetaTags`; it also renders
+  `pageMetaTags` from `load` and `+layout.svelte` merges it onto `defaultMetaTags(page.url)`; it also renders
   `jsonLd` once.
 - The root layout renders a 12-column grid; page sections opt in with
   `col-span-12 col-start-1`.

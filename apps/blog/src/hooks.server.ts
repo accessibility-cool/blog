@@ -17,12 +17,19 @@ const SECURITY_HEADERS: Record<string, string> = {
  */
 const NON_PAGE_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
+/** Above-the-fold fonts (headings, body). Italic and mono load on demand. */
+const PRELOADED_FONTS = /ClashGrotesk-Medium\.woff2$|Geist\[wght\]\.woff2$/;
+
 /**
  * Never throw here: an error thrown in `handle` skips the header loop below.
  * Route gating (the blog flag) lives in loads and remote functions instead.
  */
 export const handle: Handle = async ({ event, resolve }) => {
-	const response = await resolve(event);
+	const response = await resolve(event, {
+		// Kit preloads js + css by default; keep that and add the two fonts every page paints with
+		preload: (input) =>
+			input.type === 'font' ? PRELOADED_FONTS.test(input.filename) : input.type !== 'asset'
+	});
 
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
 		response.headers.set(name, value);

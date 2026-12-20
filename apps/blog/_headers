@@ -1,8 +1,18 @@
-# Static assets (served by the Netlify CDN; they never reach hooks.server.ts).
-# No Content-Security-Policy here: browsers enforce every CSP they receive, so a
-# second, nonce-less policy on a page would block Kit's inline scripts.
+# Static files served by the Netlify CDN — assets AND the prerendered pages
+# (/, /about, /imprint, /privacy-policy, /blog/*). They never reach
+# hooks.server.ts, so every header the hook sets is mirrored here.
+#
+# The only CSP here is `frame-ancestors`: prerendered pages carry their real
+# policy (hash-based) in a <meta> tag, which cannot express `frame-ancestors`.
+# Browsers enforce every CSP they receive, and a policy with no fetch
+# directives restricts nothing else — so it is safe on server-rendered pages
+# too. Never add `script-src`/`default-src` here: a second, nonce-less script
+# policy would block Kit's inline scripts.
 /*
   X-Content-Type-Options: nosniff
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()
+  Content-Security-Policy: frame-ancestors 'none'
