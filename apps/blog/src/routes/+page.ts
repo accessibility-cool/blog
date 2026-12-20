@@ -2,6 +2,9 @@ import type { PageLoad } from './$types';
 import { ENTITY_SENTENCE, graphContext, homeGraph, resolvePageMeta } from '@a11y.cool/data';
 import { getHome } from './data.remote';
 
+// Static HTML with a hash-based CSP; rebuilt when content changes (Sanity webhook → Netlify build hook).
+export const prerender = true;
+
 export const load: PageLoad = async ({ url, parent }) => {
 	const [{ settings }, home] = await Promise.all([parent(), getHome()]);
 

@@ -82,8 +82,8 @@ import { isBlogEnabled } from '$lib/features';
 - Export from `packages/data/src/index.ts` so consumers import `@a11y.cool/data` (deep imports via
   `@a11y.cool/data/types/…` also work and are used inside the package itself).
 - `@a11y.cool/ui` may **re-export** types for convenience; it must not **define** shared interfaces.
-- `@a11y.cool/utils` is for pure functions only — the types it exports (`AnimationOptions`,
-  `AnimationType`) describe its own API surface, not shared domain shapes.
+- `@a11y.cool/utils` is for pure functions only — any types it exports describe its own API
+  surface, not shared domain shapes.
 
 ## Named Exports
 
@@ -92,7 +92,9 @@ Use named exports everywhere. The only default exports are `.svelte` component f
 
 ```ts
 // ✅ Good
-export const getPosts = query(async () => fetchOr<PostsQueryResult>('posts', [], postsQuery));
+export const getPosts = prerender(async () => fetchOr<PostsQueryResult>('posts', [], postsQuery), {
+	dynamic: true
+});
 export type { Post };
 export { default as Button } from './src/components/Button.svelte';
 
@@ -103,8 +105,7 @@ export default function getPosts() { … }
 ## Classes
 
 Classes are **only** appropriate for Svelte 5 shareable rune patterns. For pure logic, prefer plain
-functions or a factory that returns an object — as `createAnimation()` does in
-`packages/utils/src/animation.ts`.
+functions or a factory that returns an object.
 
 ```ts
 // ❌ Bad — class for logic that should be a function
@@ -166,8 +167,8 @@ returns `''` and `dimensionsOf` returns `undefined` rather than throwing.
 
 ```ts
 // ✅ Good — explains a non-obvious constraint
-/** CSS class that hides the element before its enter animation (use on the same node as `use:animate`). */
-export const getAnimateInitialClass = (animationClass = 'fly-in-up'): string => …;
+/** Never throws: a Sanity outage must render the empty state, not a 500. */
+export async function fetchOr<T>(label: string, fallback: T, query: string): Promise<T> { … }
 
 // ❌ Bad — narrates what the code does
 // Increment the counter

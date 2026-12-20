@@ -8,6 +8,9 @@ import {
 } from '@a11y.cool/data';
 import { getAbout } from '../data.remote';
 
+// Static HTML with a hash-based CSP; rebuilt when content changes (Sanity webhook → Netlify build hook).
+export const prerender = true;
+
 export const load: PageLoad = async ({ url, parent }) => {
 	const [{ settings }, about] = await Promise.all([parent(), getAbout()]);
 

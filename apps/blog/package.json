@@ -27,6 +27,7 @@
 		"@a11y.cool/typescript-config": "workspace:*",
 		"@a11y.cool/ui": "workspace:*",
 		"@a11y.cool/utils": "workspace:*",
+		"@axe-core/playwright": "^4.14.1",
 		"@playwright/test": "^1.66.0",
 		"@sveltejs/adapter-netlify": "^7.1.1",
 		"@sveltejs/kit": "^3.5.3",

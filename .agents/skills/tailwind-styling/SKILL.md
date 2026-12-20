@@ -192,7 +192,7 @@ co-located. Tailwind generates an `animate-<name>` utility for each:
 | `animate-scale-in` / `animate-scale-out`                                | dialogs, popovers                                                        |
 | `animate-accordion-down` / `animate-accordion-up`                       | Bits UI Accordion + Collapsible (uses `--bits-accordion-content-height`) |
 | `animate-enter-from-left` / `-right`, `animate-exit-to-left` / `-right` | tabs, navigation menus                                                   |
-| `animate-fly-in-up`, `animate-fly-in-up-fast`                           | on-scroll content reveals                                                |
+| `animate-fly-in-up`, `animate-fly-in-up-fast`                           | content reveals (page sections use `.animate-entry`, which wraps it)     |
 | `animate-caret-blink`                                                   | text-input carets                                                        |
 
 Add a new animation by declaring `--animate-<name>` **and** its `@keyframes` inside the same
@@ -218,26 +218,23 @@ See the [`bits-ui-components`](../bits-ui-components/SKILL.md) skill.
 
 Respect `prefers-reduced-motion` for anything decorative — this is an accessibility project; motion
 rules are not optional. `globals.css` already has a global `@media (prefers-reduced-motion: reduce)`
-block, and the `animate` action from `@a11y.cool/utils` bails out entirely when reduce is set.
+block, and page-entry motion is CSS only.
 
-For scroll-reveal animations, use the action rather than a bare `animate-*` class — it handles the
-IntersectionObserver, the pre-animation hidden state, and reduced motion for you:
+Page sections enter with the pure-CSS `animate-entry` class; stagger them with a `--d` delay:
 
 ```svelte
-<script lang="ts">
-	import { animate, getAnimateInitialClass } from '@a11y.cool/utils';
-</script>
-
-<section
-	use:animate={{ animationClass: 'fly-in-up', delay: 100 }}
-	class={getAnimateInitialClass('fly-in-up')}
->
-	…
-</section>
+<section class="col-span-12 animate-entry" style="--d: 100ms">…</section>
+<li class="animate-entry" style="--d: {250 + index * 100}ms">…</li>
 ```
 
-`getAnimateInitialClass()` must be on the same node so the hidden state is present in the SSR HTML
-before hydration. See the [`accessibility`](../accessibility/SKILL.md) skill.
+It needs no JS and hides nothing: the animation only exists inside
+`@media (prefers-reduced-motion: no-preference)`, and its `fly-in-up` keyframe ends fully opaque — so
+content is visible with JS disabled, before hydration, and under reduced motion
+(`tests/visibility.spec.ts` asserts all three). Never reintroduce a JS-revealed hidden state
+(`opacity: 0` in the SSR HTML that a script removes). The keyframe starts at `opacity: 0.01`, not
+`0`: Chrome never records a first contentful paint for content that starts at exactly 0.
+
+See the [`accessibility`](../accessibility/SKILL.md) skill.
 
 ## Reference Docs
 

@@ -1,10 +1,8 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { AnnotatedHero, Card, Eyes } from '@a11y.cool/ui';
-	import { animate, getAnimateInitialClass, safeHref } from '@a11y.cool/utils';
+	import { safeHref } from '@a11y.cool/utils';
 	import { ArticleNyTimesIcon, ListChecksIcon, CursorClickIcon } from 'phosphor-svelte';
-
-	const animateInitial = getAnimateInitialClass();
 	import { browser } from '$app/env';
 
 	let { data }: { data: PageData } = $props();
@@ -23,10 +21,7 @@
 
 {#if home}
 	<!-- Hero (intro) section -->
-	<section
-		class="col-span-12 col-start-1 py-16 md:py-24 xl:py-16 {animateInitial}"
-		use:animate={{ delay: 100, triggerOnMount: true }}
-	>
+	<section class="col-span-12 col-start-1 py-16 md:py-24 xl:py-16 animate-entry" style="--d: 100ms">
 		{#if home.introHeadline?.trim()}
 			<AnnotatedHero
 				headline={home.introHeadline}
@@ -43,8 +38,8 @@
 	<!-- Teaser cards section -->
 	{#if home.cards?.length}
 		<section
-			class="col-span-12 col-start-1 lg:col-span-12 lg:col-start-1 xl:col-span-8 xl:col-start-3 my-16 md:my-24 lg:my-32 {animateInitial}"
-			use:animate={{ delay: 250, triggerOnMount: true }}
+			class="col-span-12 col-start-1 lg:col-span-12 lg:col-start-1 xl:col-span-8 xl:col-start-3 my-16 md:my-24 lg:my-32 animate-entry"
+			style="--d: 250ms"
 		>
 			{#if home.cardsHeadline}
 				<div class="grid grid-cols-12">
@@ -58,10 +53,7 @@
 			{#if home.cards?.length}
 				<div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
 					{#each home.cards as card, index (card._key)}
-						<div
-							class={animateInitial}
-							use:animate={{ delay: 350 + index * 100, triggerOnMount: true }}
-						>
+						<div class="animate-entry" style="--d: {350 + index * 100}ms">
 							<Card
 								title={card.title ?? ''}
 								iconComponent={card.icon ? iconComponents[card.icon] : null}
@@ -95,8 +87,8 @@
 
 <!-- Eyes section at the bottom of the page -->
 <section
-	class="col-span-12 flex justify-center items-center mt-16 md:mt-24 lg:mt-32 {animateInitial}"
-	use:animate={{ delay: 600, triggerOnMount: true }}
+	class="col-span-12 flex justify-center items-center mt-16 md:mt-24 lg:mt-32 animate-entry"
+	style="--d: 600ms"
 >
 	<Eyes {browser} />
 </section>

@@ -157,8 +157,9 @@ $effect.pre(() => {
 ```
 
 Do not trigger side effects from `$derived`. Be cautious writing to state inside `$effect` — it can
-cause infinite loops. Prefer a Svelte **action** (`use:`) over `$effect` for DOM-lifecycle work; see
-`animate` in `packages/utils/src/animation.ts`.
+cause infinite loops. Prefer a Svelte **action** (`use:`) over `$effect` for DOM-lifecycle work. Never
+compute rendered output in `$effect` — effects don't run during SSR, so the prerendered HTML misses
+it (`CodeRender` highlights in `$derived` for this reason).
 
 ### Props — $props
 
@@ -302,7 +303,7 @@ return `pageMetaTags` and `jsonLd`, so they are declared once:
 declare global {
 	namespace App {
 		interface PageData {
-			/** Deep-merged onto `baseMetaTags` by the root layout. */
+			/** Deep-merged onto `defaultMetaTags(page.url)` by the root layout. */
 			pageMetaTags?: MetaTagsProps;
 			/** One whole graph per page, rendered once by the root layout. Absent on noindex routes. */
 			jsonLd?: JsonLdSchema;
@@ -329,14 +330,16 @@ export {};
 
 ### Fetching: remote functions + universal loads
 
-CMS data is fetched by **remote functions** (`query()` from `$app/server`) in `*.remote.ts` files
-next to the routes, and consumed from **universal `+page.ts`** loads. There are no
+CMS data is fetched by **remote functions** (`prerender()` from `$app/server`, with
+`{ dynamic: true }`) in `*.remote.ts` files next to the routes, and consumed from **universal `+page.ts`** loads. There are no
 `+page.server.ts` files; `+layout.server.ts` exists only for site-wide data.
 
 ```ts
 // ✅ apps/blog/src/routes/data.remote.ts
-export const getPage = query(v.pipe(v.string(), v.maxLength(SLUG_MAX_LENGTH)), async (slug) =>
-	fetchOr<PageQueryResult>(`page "${slug}"`, null, pageQuery, { slug })
+export const getPage = prerender(
+	v.pipe(v.string(), v.maxLength(SLUG_MAX_LENGTH)),
+	async (slug) => fetchOr<PageQueryResult>(`page "${slug}"`, null, pageQuery, { slug }),
+	{ dynamic: true }
 );
 
 // ❌ Fetching Sanity directly in a load (or a component) — bypasses the degradation contract
@@ -348,8 +351,9 @@ the [`sanity-data`](../sanity-data/SKILL.md) skill.
 
 ### Meta tags and JSON-LD
 
-SEO uses `svelte-meta-tags`. `+layout.server.ts` returns `baseMetaTags` from
-`defaultMetaTags(url)`; each page returns `pageMetaTags` from `resolvePageMeta(doc.meta, fallback)`
+SEO uses `svelte-meta-tags`. `+layout.svelte` builds the base tags from `defaultMetaTags(page.url)` —
+never from `event.url` in `+layout.server.ts`, which would make the server load re-run on every
+navigation; each page returns `pageMetaTags` from `resolvePageMeta(doc.meta, fallback)`
 and `+layout.svelte` deep-merges them. Each indexable page also returns one `jsonLd` graph from a
 builder in `@a11y.cool/data`; the layout renders it once. Never `deepMerge` a graph; noindex routes
 (`/imprint`, `/privacy-policy`) return none.

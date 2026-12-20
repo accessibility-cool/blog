@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { animate, getAnimateInitialClass } from '@a11y.cool/utils';
-
 	type Props = {
 		entryDelay?: number;
 	};
@@ -8,10 +6,9 @@
 	let { entryDelay = 500 }: Props = $props();
 
 	const year: number = new Date().getFullYear();
-	const animateInitial = getAnimateInitialClass();
 </script>
 
-<div class="col-span-12 {animateInitial}" use:animate={{ delay: entryDelay, triggerOnMount: true }}>
+<div class="col-span-12 animate-entry" style="--d: {entryDelay}ms">
 	<hr class="mt-20 md:mt-32 lg:mt-40 border-t border-border-input sm:mb-6 mb-1 w-full" />
 
 	<footer class="grid grid-cols-12 gap-4 md:gap-3 sm:gap-2 xs:gap-1 py-6">
@@ -26,9 +23,9 @@
 					<a href="/imprint" class="block w-full sm:w-auto hover:underline">Imprint</a>
 				</li>
 				<li class="w-full sm:w-auto">
-					<a href="/privacy-policy" class="block w-full sm:w-auto hover:underline"
-						>Privacy Policy</a
-					>
+					<a href="/privacy-policy" class="block w-full sm:w-auto hover:underline">
+						Privacy Policy
+					</a>
 				</li>
 			</ul>
 		</nav>

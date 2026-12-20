@@ -293,7 +293,9 @@
 
 	@keyframes fly-in-up {
 		from {
-			opacity: 0;
+			/* 0.01, not 0: Chrome never records a first contentful paint for content that
+			   starts at exactly 0, and every page section enters with this animation. */
+			opacity: 0.01;
 			transform: translateY(30px);
 		}
 		to {
@@ -465,100 +467,15 @@ pre[data-language] {
 	}
 }
 
-/* Animation utility classes */
-.animate-fly-in-up {
-	animation: var(--animate-fly-in-up);
-}
-
-.animate-fly-in-up-fast {
-	animation: var(--animate-fly-in-up-fast);
-}
-
-.animate-fade-in {
-	animation: var(--animate-fade-in);
-}
-
-.animate-fade-out {
-	animation: var(--animate-fade-out);
-}
-
-.animate-scale-in {
-	animation: var(--animate-scale-in);
-}
-
-.animate-scale-out {
-	animation: var(--animate-scale-out);
-}
-
-.animate-enter-from-left {
-	animation: var(--animate-enter-from-left);
-}
-
-.animate-enter-from-right {
-	animation: var(--animate-enter-from-right);
-}
-
-.animate-exit-to-left {
-	animation: var(--animate-exit-to-left);
-}
-
-.animate-exit-to-right {
-	animation: var(--animate-exit-to-right);
-}
-
-/* Initial states for animations */
-.animate-initial {
-	opacity: 0;
-	transform: translateY(30px);
-}
-
-.animate-initial-fade {
-	opacity: 0;
-}
-
-.animate-initial-scale {
-	opacity: 0;
-	transform: scale(0.95);
-}
-
-.animate-initial-left {
-	opacity: 0;
-	transform: translateX(-200px);
-}
-
-.animate-initial-right {
-	opacity: 0;
-	transform: translateX(200px);
-}
-
 /*
- * Respect user's motion preferences.
- * MUST stay after the initial states above: same specificity, so source order
- * decides — declared earlier, `.animate-initial { opacity: 0 }` won and every
- * animated section stayed invisible for reduced-motion users.
+ * Entry animation for server-rendered content. Pure CSS, so it needs no JS:
+ * with JS disabled, before hydration and under reduced motion (the animation
+ * only exists inside `no-preference`) the content is simply visible.
+ * Stagger with a delay custom property: `class="animate-entry" style="--d: 250ms"`.
  */
-@media (prefers-reduced-motion: reduce) {
-	.animate-fly-in-up,
-	.animate-fly-in-up-fast,
-	.animate-fade-in,
-	.animate-fade-out,
-	.animate-scale-in,
-	.animate-scale-out,
-	.animate-enter-from-left,
-	.animate-enter-from-right,
-	.animate-exit-to-left,
-	.animate-exit-to-right {
-		animation: none;
-		opacity: 1;
-		transform: none;
-	}
-
-	.animate-initial,
-	.animate-initial-fade,
-	.animate-initial-scale,
-	.animate-initial-left,
-	.animate-initial-right {
-		opacity: 1;
-		transform: none;
+@media (prefers-reduced-motion: no-preference) {
+	.animate-entry {
+		animation: var(--animate-fly-in-up) both;
+		animation-delay: var(--d, 0ms);
 	}
 }

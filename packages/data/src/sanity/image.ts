@@ -1,9 +1,10 @@
 import { createImageUrlBuilder } from '@sanity/image-url';
 import type { SanityImageSource } from '@sanity/image-url';
-import { client } from '@a11y.cool/data/sanity/client';
+import { dataset, projectId } from '@a11y.cool/data/sanity/api';
 import type { ImageSource } from '@a11y.cool/data/types/image.type';
 
-const builder = createImageUrlBuilder(client);
+// Config only, not the client: passing the client would pull all of @sanity/client into every page bundle.
+const builder = createImageUrlBuilder({ projectId, dataset });
 
 /** A base64 image data URI and nothing else — see `lqipOf`. */
 const LQIP_PATTERN = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+=*$/;
