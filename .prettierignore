@@ -13,3 +13,7 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 package-lock.json
 yarn.lock
+
+# a11y gate kit — shared verbatim across repos, never reformat (a11y/README.md)
+a11y/
+.github/workflows/a11y.yml

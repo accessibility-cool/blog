@@ -25,7 +25,9 @@ export const config = ts.config(
 		},
 		rules: {
 			'svelte/no-at-html-tags': 'off',
-			'svelte/prefer-writable-derived': 'off'
+			'svelte/prefer-writable-derived': 'off',
+			// a11y gate (a11y/README.md): Svelte compiler a11y warnings fail lint too.
+			'svelte/valid-compile': 'error'
 		}
 	}
 );
