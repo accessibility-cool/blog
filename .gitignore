@@ -42,3 +42,6 @@ apps/blog/.netlify/
 packages/ui/dist/
 packages/data/dist/
 dist
+# playwright
+test-results
+playwright-report
