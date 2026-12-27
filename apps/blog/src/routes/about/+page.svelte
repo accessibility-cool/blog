@@ -13,7 +13,7 @@
 {#if about}
 	<section
 		class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 {animateInitial}"
-		use:animate={{ delay: 100, triggerOnMount: true }}
+		{@attach animate({ delay: 100, triggerOnMount: true })}
 	>
 		<div class="flex flex-col justify-center items-center py-24">
 			<h1 class="text-center mb-8 text-teasered">{about.title || 'About'}</h1>
@@ -28,7 +28,7 @@
 	{#if about.members?.length}
 		<section
 			class="col-span-12 col-start-1 lg:col-span-12 lg:col-start-1 xl:col-span-8 xl:col-start-3 my-16 md:my-24 lg:my-32 {animateInitial}"
-			use:animate={{ delay: 250, triggerOnMount: true }}
+			{@attach animate({ delay: 250, triggerOnMount: true })}
 		>
 			{#if about.membersHeadline}
 				<div class="grid grid-cols-12">
@@ -44,7 +44,7 @@
 					{#each about.members as member, index (member._id)}
 						<div
 							class={animateInitial}
-							use:animate={{ delay: 350 + index * 100, triggerOnMount: true }}
+							{@attach animate({ delay: 350 + index * 100, triggerOnMount: true })}
 						>
 							<MemberCard {member} />
 						</div>
@@ -57,7 +57,7 @@
 	{#if about.outroHeadline && about.outroDescription}
 		<section
 			class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 {animateInitial}"
-			use:animate={{ delay: 550, triggerOnMount: true }}
+			{@attach animate({ delay: 550, triggerOnMount: true })}
 		>
 			<div class="flex flex-col justify-center items-center py-24">
 				<PersonSimpleCircle size={128} weight="light" aria-hidden="true" class="pb-8" />

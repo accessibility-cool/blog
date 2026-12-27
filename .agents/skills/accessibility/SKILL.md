@@ -38,7 +38,7 @@ Consequences:
    `@media (prefers-reduced-motion: reduce)` block **must stay after** the `.animate-initial*`
    rules: same specificity, so source order decides — moved above them, `opacity: 0` wins and every
    animated section stays invisible for reduced-motion users
-2. The `animate` action in `@a11y.cool/utils` returns a no-op before observing anything
+2. The `animate` attachment in `@a11y.cool/utils` returns a no-op before observing anything
 3. `Eyes.svelte` checks `matchMedia('(prefers-reduced-motion: reduce)')` for its JS-driven motion
 
 Any new JS-driven motion must add its own `matchMedia` guard — CSS-only rules cannot stop it.
@@ -49,12 +49,12 @@ Any new JS-driven motion must add its own `matchMedia` guard — CSS-only rules 
 	const initial = getAnimateInitialClass('fly-in-up');
 </script>
 
-<section use:animate={{ delay: 100 }} class={initial}>…</section>
+<section {@attach animate({ delay: 100 })} class={initial}>…</section>
 ```
 
-`getAnimateInitialClass()` must be on the same node as `use:animate` — it supplies the hidden state in
+`getAnimateInitialClass()` must be on the same node as `{@attach animate()}` — it supplies the hidden state in
 the SSR HTML. Without it the element flashes visible before hydration; with it but **without** the
-action, the element stays permanently invisible for users with JS disabled.
+attachment, the element stays permanently invisible for users with JS disabled.
 
 ## Semantics First
 

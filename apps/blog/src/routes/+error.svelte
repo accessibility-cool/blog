@@ -29,7 +29,7 @@
 <!-- Rendered inside the layout's <main>, so no landmark role of its own -->
 <section
 	class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 {animateInitial}"
-	use:animate={{ delay: 100, triggerOnMount: true }}
+	{@attach animate({ delay: 100, triggerOnMount: true })}
 	aria-labelledby="error-title"
 	aria-describedby="error-message"
 >

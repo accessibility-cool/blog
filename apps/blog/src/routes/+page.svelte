@@ -25,7 +25,7 @@
 	<!-- Hero (intro) section -->
 	<section
 		class="col-span-12 col-start-1 py-16 md:py-24 xl:py-16 {animateInitial}"
-		use:animate={{ delay: 100, triggerOnMount: true }}
+		{@attach animate({ delay: 100, triggerOnMount: true })}
 	>
 		{#if home.introHeadline?.trim()}
 			<AnnotatedHero
@@ -44,7 +44,7 @@
 	{#if home.cards?.length}
 		<section
 			class="col-span-12 col-start-1 lg:col-span-12 lg:col-start-1 xl:col-span-8 xl:col-start-3 my-16 md:my-24 lg:my-32 {animateInitial}"
-			use:animate={{ delay: 250, triggerOnMount: true }}
+			{@attach animate({ delay: 250, triggerOnMount: true })}
 		>
 			{#if home.cardsHeadline}
 				<div class="grid grid-cols-12">
@@ -60,7 +60,7 @@
 					{#each home.cards as card, index (card._key)}
 						<div
 							class={animateInitial}
-							use:animate={{ delay: 350 + index * 100, triggerOnMount: true }}
+							{@attach animate({ delay: 350 + index * 100, triggerOnMount: true })}
 						>
 							<Card
 								title={card.title ?? ''}
@@ -68,7 +68,7 @@
 								iconAriaLabel={card.iconAria ?? ''}
 								description={card.description ?? ''}
 							>
-								{@const href = safeHref(card.href)}
+								{const href = $derived(safeHref(card.href))}
 								{#if href}
 									<!-- CMS-authored: a site path or an external https URL, so not a route id resolve() can type.
 									     Re-checked by safeHref — Studio validation does not constrain what the dataset holds. -->
@@ -96,7 +96,7 @@
 <!-- Eyes section at the bottom of the page -->
 <section
 	class="col-span-12 flex justify-center items-center mt-16 md:mt-24 lg:mt-32 {animateInitial}"
-	use:animate={{ delay: 600, triggerOnMount: true }}
+	{@attach animate({ delay: 600, triggerOnMount: true })}
 >
 	<Eyes {browser} />
 </section>
