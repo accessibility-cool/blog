@@ -28,7 +28,7 @@ export const ANIMATION_CLASSES = {
 
 export type AnimationType = keyof typeof ANIMATION_CLASSES;
 
-/** CSS class that hides the element before its enter animation (use on the same node as `use:animate`). */
+/** CSS class that hides the element before its enter animation (use on the same node as `{@attach animate()}`). */
 export const getAnimateInitialClass = (animationClass: string = 'fly-in-up'): string =>
 	getInitialClass(animationClass);
 
@@ -197,40 +197,45 @@ export const createStaggeredAnimation = (
 	};
 };
 
-// Svelte action for easy application. Pair with getAnimateInitialClass() on the same element
-// so the hidden state is present in SSR HTML before hydration.
-export const animate = (node: HTMLElement, options: AnimationOptions = {}) => {
-	const {
-		delay = 0,
-		threshold = 0.1,
-		rootMargin = '0px 0px -50px 0px',
-		animationClass = 'fly-in-up',
-		triggerOnMount = false
-	} = options;
+// Svelte attachment factory: `{@attach animate({ delay: 100 })}`. Pair with getAnimateInitialClass()
+// on the same element so the hidden state is present in SSR HTML before hydration.
+export const animate =
+	(options: AnimationOptions = {}) =>
+	(node: HTMLElement): (() => void) | void => {
+		const {
+			delay = 0,
+			threshold = 0.1,
+			rootMargin = '0px 0px -50px 0px',
+			animationClass = 'fly-in-up',
+			triggerOnMount = false
+		} = options;
 
-	let hasAnimated = false;
-	let observer: IntersectionObserver | undefined;
+		let hasAnimated = false;
+		let observer: IntersectionObserver | undefined;
 
-	const cssClass =
-		ANIMATION_CLASSES[animationClass as AnimationType] || ANIMATION_CLASSES['fly-in-up'];
-	const initialClass = getInitialClass(animationClass);
+		const cssClass =
+			ANIMATION_CLASSES[animationClass as AnimationType] || ANIMATION_CLASSES['fly-in-up'];
+		const initialClass = getInitialClass(animationClass);
 
-	ensureInitialClass(node, initialClass);
+		// Attachments re-run when their options change: never re-hide content that is already shown.
+		if (node.classList.contains(cssClass)) return;
 
-	if (typeof window === 'undefined' || prefersReducedMotion()) {
-		return { update: () => {}, destroy: () => {} };
-	}
+		ensureInitialClass(node, initialClass);
 
-	const startAnimation = () => {
-		if (hasAnimated) return;
-		hasAnimated = true;
-		observer?.disconnect();
-		scheduleAnimation(node, initialClass, cssClass, delay);
-	};
+		if (typeof window === 'undefined' || prefersReducedMotion()) return;
 
-	if (triggerOnMount || isInViewport(node)) {
-		startAnimation();
-	} else {
+		const startAnimation = () => {
+			if (hasAnimated) return;
+			hasAnimated = true;
+			observer?.disconnect();
+			scheduleAnimation(node, initialClass, cssClass, delay);
+		};
+
+		if (triggerOnMount || isInViewport(node)) {
+			startAnimation();
+			return;
+		}
+
 		observer = new IntersectionObserver(
 			(entries) => {
 				entries.forEach((entry) => {
@@ -242,24 +247,9 @@ export const animate = (node: HTMLElement, options: AnimationOptions = {}) => {
 			{ threshold, rootMargin }
 		);
 		observer.observe(node);
-	}
 
-	return {
-		update: (newOptions: AnimationOptions) => {
-			const newAnimationClass = newOptions.animationClass || animationClass;
-			const newCssClass = ANIMATION_CLASSES[newAnimationClass as AnimationType] || cssClass;
-			const newInitialClass = getInitialClass(newAnimationClass);
-
-			if (newCssClass !== cssClass && hasAnimated) {
-				node.classList.remove(cssClass, initialClass);
-				node.classList.add(newCssClass, newInitialClass);
-			}
-		},
-		destroy: () => {
-			observer?.disconnect();
-		}
+		return () => observer?.disconnect();
 	};
-};
 
 // Utility function to create custom animation classes
 export const createCustomAnimation = (

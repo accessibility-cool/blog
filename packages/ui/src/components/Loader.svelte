@@ -1,6 +1,6 @@
 <script lang="ts">
-	export let label: string = 'Loading';
-	let paused = false;
+	let { label = 'Loading' }: { label?: string } = $props();
+	let paused = $state(false);
 	function togglePause() {
 		paused = !paused;
 	}
@@ -13,7 +13,7 @@
 	aria-busy="true"
 	aria-label={label}
 >
-	<button on:click={togglePause}>
+	<button onclick={togglePause}>
 		<div
 			class="relative mb-2 h-10 w-10 mx-auto"
 			style={paused ? '' : 'animation: spin 1s linear infinite;'}
@@ -26,9 +26,11 @@
 				style="z-index:1;"
 			></div>
 		</div>
-		<span class="mt-4 w-full text-center text-gray-700 dark:text-gray-200 text-base font-medium"
-			>{label}</span
+		<span
+			class="mt-4 w-full text-center text-gray-700 dark:text-gray-200 text-base font-medium"
 		>
+			{label}
+		</span>
 	</button>
 </div>
 

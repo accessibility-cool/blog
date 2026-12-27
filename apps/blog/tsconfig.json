@@ -1,5 +1,11 @@
 {
 	"extends": ["@a11y.cool/typescript-config/svelte.json", "$app/tsconfig"],
+	"contentMappers": [
+		{
+			"package": "@sveltejs/ts-content-mapper",
+			"include": ["src/**/*", "../../packages/ui/src/**/*"]
+		}
+	],
 	"compilerOptions": {
 		"types": ["svelte", "$app/types"]
 	},

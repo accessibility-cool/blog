@@ -75,8 +75,8 @@ unrelated to this update?
 
 - **Pre-existing** (fails the same way on `origin/dev` before the update): not your problem — note it
   and continue.
-- **Caused by a stable major** (e.g. TypeScript 7 crashing `svelte-check` with
-  `Cannot read properties of undefined (reading 'useCaseSensitiveFileNames')`): pin **only that
+- **Caused by a stable major** (e.g. TypeScript 7 crashing ESLint with
+  `Cannot read properties of undefined (reading 'Intrinsic')`): pin **only that
   dependency** back to its previous major across every package.json that declares it (root,
   `apps/*`, `packages/*`), preserving each file's existing range style (`^x.y.z` vs pinned), then:
     ```bash
@@ -87,10 +87,15 @@ unrelated to this update?
 
 Known held-back deps:
 
-- **TypeScript** — pinned to `6.0.3` (exact, not `^`) in the root, `apps/blog` and `apps/cms`,
-  `^6.0.3` in `packages/data` and `packages/ui`; keep at latest `6.x` until `svelte-check` supports
-  TS 7. As of TS 7.0.2 / Kit 3.1.0 it already fails in `pnpm install`: `svelte-kit sync` (the
-  `apps/blog` `prepare` script) crashes in `load_user_tsconfig`, so pin it back before installing.
+- **TypeScript runs in two versions.** TS 7 has no JS compiler API, so `typescript-eslint` (8.77.0
+  declares `<6.1.0`) crashes on it. Keep `typescript` at exactly `6.0.3` in `packages/eslint-config`
+  and `apps/cms` (its `@sanity/eslint-config-studio` resolves TypeScript from there); everything else
+  is on 7.x. `ncu` bumps all of them, so pin these two back before installing. Drop the hold once
+  `npm view typescript-eslint peerDependencies.typescript` allows 7.
+- **`svelte-check` on TS 7 is experimental** and needs `@sveltejs/ts-content-mapper`, registered under
+  `contentMappers` in `apps/blog/tsconfig.json` (`include` lists `packages/ui/src` too, or shared
+  components go unchecked); plain `tsc` also needs `--runExternalCode`.
+  `+page.ts` / `+server.ts` exports are not typed implicitly: annotate them (`PageLoad`, …).
 
 (SvelteKit 3 + adapter-netlify 7 are done — Kit options live in `apps/blog/kit.config.ts`.)
 
