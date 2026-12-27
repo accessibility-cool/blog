@@ -88,9 +88,15 @@ unrelated to this update?
 Known held-back deps:
 
 - **TypeScript** — pinned to `6.0.3` (exact, not `^`) in the root, `apps/blog` and `apps/cms`,
-  `^6.0.3` in `packages/data` and `packages/ui`; keep at latest `6.x` until `svelte-check` supports
-  TS 7. As of TS 7.0.2 / Kit 3.1.0 it already fails in `pnpm install`: `svelte-kit sync` (the
-  `apps/blog` `prepare` script) crashes in `load_user_tsconfig`, so pin it back before installing.
+  `^6.0.3` in `packages/data` and `packages/ui`; keep at latest `6.x` until `typescript-eslint`
+  supports TS 7 (8.77.0 still declares `typescript <6.1.0`; check with
+  `npm view typescript-eslint peerDependencies.typescript`). `svelte-check` 4.8.2 and Kit 3.7.0
+  already accept `^7.1.0`. Pin it back before installing.
+
+- **svelte** — `~5.61.1` (tilde, so it can't float up) in `apps/blog` and `packages/ui`. 5.62.0
+  deprecates `use:`, `{@const}`, `on:` and legacy mode, and `svelte/valid-compile: error` turns
+  those warnings into lint failures. Unpin once the components are migrated (mostly `use:animate`
+  → `{@attach}`).
 
 (SvelteKit 3 + adapter-netlify 7 are done — Kit options live in `apps/blog/kit.config.ts`.)
 
