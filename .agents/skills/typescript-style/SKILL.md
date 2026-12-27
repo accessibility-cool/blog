@@ -166,7 +166,7 @@ returns `''` and `dimensionsOf` returns `undefined` rather than throwing.
 
 ```ts
 // ✅ Good — explains a non-obvious constraint
-/** CSS class that hides the element before its enter animation (use on the same node as `use:animate`). */
+/** CSS class that hides the element before its enter animation (use on the same node as `{@attach animate()}`). */
 export const getAnimateInitialClass = (animationClass = 'fly-in-up'): string => …;
 
 // ❌ Bad — narrates what the code does

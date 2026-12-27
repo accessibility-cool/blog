@@ -11,7 +11,7 @@
 
 <section
 	class="col-span-12 col-start-1 flex justify-center {animateInitial}"
-	use:animate={{ delay: 100, triggerOnMount: true }}
+	{@attach animate({ delay: 100, triggerOnMount: true })}
 >
 	<div class="pt-10 max-w-[580px] w-full">
 		<h1 class="text-4xl font-bold mb-10">Blog</h1>
@@ -19,7 +19,7 @@
 			{#each posts as post, index (post._id)}
 				<li
 					class="list-none {animateInitial}"
-					use:animate={{ delay: 250 + index * 100, triggerOnMount: true }}
+					{@attach animate({ delay: 250 + index * 100, triggerOnMount: true })}
 				>
 					<PostPreview {post} excerptLength={30} />
 				</li>

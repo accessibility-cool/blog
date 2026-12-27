@@ -218,9 +218,9 @@ See the [`bits-ui-components`](../bits-ui-components/SKILL.md) skill.
 
 Respect `prefers-reduced-motion` for anything decorative — this is an accessibility project; motion
 rules are not optional. `globals.css` already has a global `@media (prefers-reduced-motion: reduce)`
-block, and the `animate` action from `@a11y.cool/utils` bails out entirely when reduce is set.
+block, and the `animate` attachment from `@a11y.cool/utils` bails out entirely when reduce is set.
 
-For scroll-reveal animations, use the action rather than a bare `animate-*` class — it handles the
+For scroll-reveal animations, use the attachment rather than a bare `animate-*` class — it handles the
 IntersectionObserver, the pre-animation hidden state, and reduced motion for you:
 
 ```svelte
@@ -229,7 +229,7 @@ IntersectionObserver, the pre-animation hidden state, and reduced motion for you
 </script>
 
 <section
-	use:animate={{ animationClass: 'fly-in-up', delay: 100 }}
+	{@attach animate({ animationClass: 'fly-in-up', delay: 100 })}
 	class={getAnimateInitialClass('fly-in-up')}
 >
 	…

@@ -1,6 +1,6 @@
 ---
 name: svelte-conventions
-description: "Svelte 5 runes and SvelteKit 3 conventions for this repo — props, state, snippets, kit.config.ts, #lib imports, $app/env, remote functions, universal loads, routing, SSR. Use when writing or reviewing any .svelte file, +page/+layout load, or SvelteKit route in apps/blog or packages/ui."
+description: 'Svelte 5 runes and SvelteKit 3 conventions for this repo — props, state, snippets, kit.config.ts, #lib imports, $app/env, remote functions, universal loads, routing, SSR. Use when writing or reviewing any .svelte file, +page/+layout load, or SvelteKit route in apps/blog or packages/ui.'
 ---
 
 # Svelte
@@ -157,7 +157,7 @@ $effect.pre(() => {
 ```
 
 Do not trigger side effects from `$derived`. Be cautious writing to state inside `$effect` — it can
-cause infinite loops. Prefer a Svelte **action** (`use:`) over `$effect` for DOM-lifecycle work; see
+cause infinite loops. Prefer an **attachment** (`{@attach}`) over `$effect` for DOM-lifecycle work; see
 `animate` in `packages/utils/src/animation.ts`.
 
 ### Props — $props
@@ -230,7 +230,7 @@ Snippets can take parameters — used in this repo for icon slots that receive t
 </script>
 
 {#if iconComponent}
-	{@const Icon = iconComponent}
+	{const Icon = $derived(iconComponent)}
 	<Icon size="24" aria-label="…" />
 {/if}
 ```
@@ -457,6 +457,7 @@ Never write the following in Svelte 5:
 - `<svelte:component this={X} />` — assign to a capitalised local
 - `const store = writable(0)` for local state — use `$state`
 - `on:click={...}` — use `onclick={...}`
+- `use:action` — use `{@attach attachment()}`; `{@const x = …}` — use `{const x = $derived(…)}`
 - Fetching data in `onMount` — use a remote function from a `load`
 - `{@html}` for CMS content — use `RichText`
 - `$lib/…`, `$app/environment`, `$env/…` — gone in Kit 3; use `#lib/….ts`, `$app/env`, `$app/env/public`
