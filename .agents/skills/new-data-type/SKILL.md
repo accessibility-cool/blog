@@ -107,14 +107,17 @@ Add to the nearest `data.remote.ts` (`apps/blog/src/routes/data.remote.ts`, or c
 new route subtree):
 
 ```ts
-import { query } from '$app/server';
+import { prerender } from '$app/server';
 import * as v from 'valibot';
 import { $ARGUMENTSQuery, SLUG_MAX_LENGTH } from '@a11y.cool/data/sanity/queries';
 import type { $ARGUMENTSQueryResult } from '@a11y.cool/data/sanity/sanity.types';
 import { fetchOr } from '#lib/sanity.server.ts';
 
-export const get$ARGUMENTS = query(v.pipe(v.string(), v.maxLength(SLUG_MAX_LENGTH)), async (slug) =>
-	fetchOr<$ARGUMENTSQueryResult>(`$ARGUMENTS "${slug}"`, null, $ARGUMENTSQuery, { slug })
+export const get$ARGUMENTS = prerender(
+	v.pipe(v.string(), v.maxLength(SLUG_MAX_LENGTH)),
+	async (slug) =>
+		fetchOr<$ARGUMENTSQueryResult>(`$ARGUMENTS "${slug}"`, null, $ARGUMENTSQuery, { slug }),
+	{ dynamic: true }
 );
 ```
 

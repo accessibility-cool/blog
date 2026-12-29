@@ -2,6 +2,7 @@
 	import '../global.css';
 	import { Header, Footer } from '@a11y.cool/ui';
 	import { page } from '$app/state';
+	import { defaultMetaTags } from '@a11y.cool/data';
 	import { JsonLd, MetaTags, deepMerge, type JsonLdProps } from 'svelte-meta-tags';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
@@ -9,7 +10,7 @@
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
 	// Each page's meta (from its load) on top of the site-wide defaults.
-	let metaTags = $derived(deepMerge(data.baseMetaTags, page.data.pageMetaTags ?? {}));
+	let metaTags = $derived(deepMerge(defaultMetaTags(page.url), page.data.pageMetaTags ?? {}));
 	// One whole graph per page — never deep-merged (see packages/data/src/seo/jsonld.ts).
 	let jsonLd = $derived(page.data.jsonLd as JsonLdProps['schema'] | undefined);
 </script>

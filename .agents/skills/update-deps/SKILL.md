@@ -6,7 +6,7 @@ description: Use when updating this monorepo's dependencies end-to-end — run u
 # Update Dependencies
 
 Runs the full dependency-update-and-ship workflow for the a11y.cool monorepo: update → install →
-verify → auto-hold breaking majors → commit → push `dev` → fast-forward `main`.
+verify → auto-hold breaking majors → commit → push `dev` → release PR to `main`.
 
 Follow the steps in order. Create a todo per numbered step. Do NOT skip the verification step, and do
 NOT push if checks are red (after the hold-back loop).
@@ -22,7 +22,7 @@ git log --oneline origin/dev..dev dev..origin/dev   # abort if dev has diverged 
 
 - If the tree is dirty or `dev` has diverged, STOP and report — do not proceed.
 - If you are in a Conductor workspace on a feature branch, work on that branch instead and skip the
-  `main` fast-forward in step 6; report that the branch still needs merging.
+  `main` release in step 6; report that the branch still needs merging.
 
 ## 2. Update dependencies
 
@@ -125,24 +125,28 @@ git commit -m "chore: update dependencies and bump pnpm to <version>"   # body: 
 git push origin dev
 ```
 
-Then fast-forward `main` from `dev`. `main` is checked out in a **separate worktree**
-(`/Users/simon/Development/accessibility.cool/blog`), so `git checkout main` fails here — push the
-ref directly instead:
+Then release `dev` to `main` with a PR. Never push `dev:main`: every release PR leaves a merge commit
+on `main` that `dev` lacks, so `main` can't be fast-forwarded.
 
 ```bash
-git merge-base --is-ancestor origin/main dev && echo "ff-safe"   # must print ff-safe
-git push origin dev:main
+git fetch origin
+git log --oneline origin/main..origin/dev            # what ships: may include other people's work
+git diff --stat origin/dev...origin/main             # must be empty: main has no changes dev lacks
+gh pr create --base main --head dev --title "Release: <summary>"   # body: list the included PRs
+gh pr checks <number> --watch
+gh pr merge <number> --merge                         # a merge commit, not --squash
 ```
 
-Then update the local `main` worktree so it isn't left behind:
+- If the diff is NOT empty, `main` has changes `dev` lacks — STOP and report.
+- If a check fails, STOP and report; do not merge.
+
+`main` is checked out in a **separate worktree**, so `git checkout main` fails here. Update that
+worktree so it isn't left behind:
 
 ```bash
 git -C /Users/simon/Development/accessibility.cool/blog fetch origin
 git -C /Users/simon/Development/accessibility.cool/blog merge --ff-only origin/main
 ```
-
-- If `git merge-base --is-ancestor` does NOT report ff-safe, `main` has commits `dev` lacks — STOP
-  and report instead of force-pushing.
 
 ## 7. Report
 
@@ -150,4 +154,5 @@ Summarize:
 
 - What updated (highlight majors).
 - What was **held back** and why.
-- Final branch state — `origin/dev`, `origin/main`, and local `main` should all point at the new commit.
+- Final branch state — `origin/main` and local `main` point at the release merge commit, and
+  `git diff origin/dev origin/main` is empty.
