@@ -32,7 +32,7 @@ pnpm --filter @a11y.cool/cms lint
 | `on:click={...}`                             | `onclick={...}`                                                                                                  |
 | `<slot>`                                     | `{#snippet children()}` + `{@render children?.()}`                                                               |
 | `createEventDispatcher`                      | Remove; use callback props                                                                                       |
-| `<svelte:component>` deprecated              | `{@const Icon = iconComponent}` then `<Icon />`                                                                  |
+| `<svelte:component>` deprecated              | `{const Icon = $derived(iconComponent)}` then `<Icon />`                                                         |
 | Cannot find module `@a11y.cool/data`         | `pnpm install`; check the `packages/data/src/index.ts` barrel exports it                                         |
 | Cannot find module `@a11y.cool/ui`           | `pnpm install`; check the **package-root** `packages/ui/index.ts` barrel (not `src/index.ts` — it doesn't exist) |
 | Shared type in the wrong package             | Move the interface to `packages/data/src/types/`; import from `@a11y.cool/data`                                  |

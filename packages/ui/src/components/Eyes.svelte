@@ -155,7 +155,7 @@
 	});
 </script>
 
-<svelte:window on:mousemove={handleMouseMove} />
+<svelte:window onmousemove={handleMouseMove} />
 <div class="flex justify-center items-center w-full">
 	<svg
 		bind:this={svgEl}

@@ -16,6 +16,8 @@ anything else that reads `AGENTS.md`). `CLAUDE.md` imports this file — edit it
 
 This site is **about** accessibility. A shipped a11y regression is an on-brand failure.
 
+All agents: for any UI change (components, pages, layouts, styles, animations) follow **.claude/skills/ui-quality/SKILL.md**.
+
 ## Skills
 
 Task- and domain-specific guidance lives in [Agent Skills](https://agentskills.io) under
@@ -23,22 +25,23 @@ Task- and domain-specific guidance lives in [Agent Skills](https://agentskills.i
 Claude Code they are also slash commands (`/new-route about`). Load the relevant skill **before**
 editing in its area.
 
-| Skill                                                                  | Load when                                                |
-| ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`accessibility`](.agents/skills/accessibility/SKILL.md)               | Any UI, markup, CSS, or motion change                    |
-| [`svelte-conventions`](.agents/skills/svelte-conventions/SKILL.md)     | Any `.svelte` file, load function, or route              |
-| [`typescript-style`](.agents/skills/typescript-style/SKILL.md)         | Writing or reviewing TypeScript                          |
-| [`tailwind-styling`](.agents/skills/tailwind-styling/SKILL.md)         | Classes, tokens, or CSS                                  |
-| [`bits-ui-components`](.agents/skills/bits-ui-components/SKILL.md)     | Interactive components / anything needing ARIA behaviour |
-| [`sanity-data`](.agents/skills/sanity-data/SKILL.md)                   | CMS schema/queries, TypeGen, remote functions, SEO       |
-| [`new-route`](.agents/skills/new-route/SKILL.md)                       | Adding a page                                            |
-| [`new-component`](.agents/skills/new-component/SKILL.md)               | Adding a simple shared component                         |
-| [`build-bits-component`](.agents/skills/build-bits-component/SKILL.md) | Building an interactive Bits UI component end to end     |
-| [`new-data-type`](.agents/skills/new-data-type/SKILL.md)               | Rendering a new kind of CMS content                      |
-| [`new-package`](.agents/skills/new-package/SKILL.md)                   | Creating a workspace package                             |
-| [`typecheck`](.agents/skills/typecheck/SKILL.md)                       | Type-checking / before claiming types are clean          |
-| [`debug`](.agents/skills/debug/SKILL.md)                               | Something fails or the user pastes an error              |
-| [`update-deps`](.agents/skills/update-deps/SKILL.md)                   | Updating dependencies and shipping to `dev` + `main`     |
+| Skill                                                                  | Load when                                                              |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [`ui-quality`](.agents/skills/ui-quality/SKILL.md)                     | Any UI change — shared cross-repo baseline; repo skills win on details |
+| [`accessibility`](.agents/skills/accessibility/SKILL.md)               | Any UI, markup, CSS, or motion change                                  |
+| [`svelte-conventions`](.agents/skills/svelte-conventions/SKILL.md)     | Any `.svelte` file, load function, or route                            |
+| [`typescript-style`](.agents/skills/typescript-style/SKILL.md)         | Writing or reviewing TypeScript                                        |
+| [`tailwind-styling`](.agents/skills/tailwind-styling/SKILL.md)         | Classes, tokens, or CSS                                                |
+| [`bits-ui-components`](.agents/skills/bits-ui-components/SKILL.md)     | Interactive components / anything needing ARIA behaviour               |
+| [`sanity-data`](.agents/skills/sanity-data/SKILL.md)                   | CMS schema/queries, TypeGen, remote functions, SEO                     |
+| [`new-route`](.agents/skills/new-route/SKILL.md)                       | Adding a page                                                          |
+| [`new-component`](.agents/skills/new-component/SKILL.md)               | Adding a simple shared component                                       |
+| [`build-bits-component`](.agents/skills/build-bits-component/SKILL.md) | Building an interactive Bits UI component end to end                   |
+| [`new-data-type`](.agents/skills/new-data-type/SKILL.md)               | Rendering a new kind of CMS content                                    |
+| [`new-package`](.agents/skills/new-package/SKILL.md)                   | Creating a workspace package                                           |
+| [`typecheck`](.agents/skills/typecheck/SKILL.md)                       | Type-checking / before claiming types are clean                        |
+| [`debug`](.agents/skills/debug/SKILL.md)                               | Something fails or the user pastes an error                            |
+| [`update-deps`](.agents/skills/update-deps/SKILL.md)                   | Updating dependencies and shipping to `dev` + `main`                   |
 
 `$ARGUMENTS` inside a skill means whatever the user passed with it (Claude substitutes it; other
 agents should read it from the request, and ask if it is missing).

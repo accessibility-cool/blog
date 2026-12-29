@@ -60,7 +60,7 @@
 								iconAriaLabel={card.iconAria ?? ''}
 								description={card.description ?? ''}
 							>
-								{@const href = safeHref(card.href)}
+								{const href = $derived(safeHref(card.href))}
 								{#if href}
 									<!-- CMS-authored: a site path or an external https URL, so not a route id resolve() can type.
 									     Re-checked by safeHref — Studio validation does not constrain what the dataset holds. -->

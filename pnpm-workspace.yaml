@@ -4,14 +4,22 @@ packages:
 # Security fixes within the same major for deps the Sanity CLI pins exactly
 # (via @vercel/frameworks). Drop each once `pnpm why` shows upstream moved past it.
 overrides:
+  # a11y gate: axe-core pinned exactly (a bump can surface new violations; see a11y/README.md).
+  axe-core: 4.14.1
   '@vercel/frameworks>js-yaml': ^3.15.2
   '@vercel/frameworks>smol-toml': ^1.9.0
   # Same-major security fixes for dev tooling (eslint, Sanity CLI); drop once upstream moves past them.
-  # Not overridden — each fix is a major bump inside the Sanity CLI: tar@7 (→8), css-what@6 (→8),
-  # minimatch@10 (→11). Revisit when `pnpm audit` shows sanity has moved.
+  # Not overridden — each fix is a major bump inside the Sanity CLI: tar@7 (→8), css-what@6 (→8).
+  # Revisit when `pnpm audit` shows sanity has moved.
   'cross-spawn@7': ^7.1.2
   'ws@8': ^8.23.0
   'minimatch@11': ^11.0.10
+  # Major bump: consumers (@oclif/core, typescript-estree, jsx-a11y-x) only call minimatch(), unchanged in 11.
+  'minimatch@10': ^11.0.10
+  'semver@5': ^5.7.3
+  'semver@6': ^6.3.2
+  'semver@7': ^7.8.6
+  'postcss-selector-parser@7': ^7.1.8
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:

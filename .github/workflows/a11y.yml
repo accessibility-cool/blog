@@ -1,0 +1,76 @@
+# a11y gate kit v1.0.0 — copied verbatim into every repo (see a11y/README.md).
+# The job id/name `a11y` is the required status check: keep it stable.
+name: a11y
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  a11y:
+    name: a11y
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: true
+      WRANGLER_SEND_METRICS: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Repo-specific build env (API tokens etc.) comes from ONE secret, `A11Y_ENV`, as
+      # KEY=value lines. `requiredEnv` in a11y.config.ts makes a missing key fail the gate.
+      - name: Load A11Y_ENV secret
+        env:
+          A11Y_ENV: ${{ secrets.A11Y_ENV }}
+        run: |
+          while IFS= read -r line; do
+            [[ -z "${line// }" || "$line" == \#* ]] && continue
+            echo "::add-mask::${line#*=}"
+            echo "$line" >> "$GITHUB_ENV"
+          done <<< "$A11Y_ENV"
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Kit self-check
+        run: pnpm a11y:kit
+
+      - name: Static (svelte-check, a11y_* warnings as errors)
+        run: pnpm check-a11y
+
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+      - name: Install Chromium system deps
+        run: pnpm exec playwright install-deps chromium
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+
+      - name: axe + keyboard checks (production build)
+        run: pnpm a11y
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: a11y-report
+          path: playwright-report/a11y
+          retention-days: 14

@@ -20,7 +20,7 @@
 		class="text-xl md:text-2xl lg:text-2xl font-semibold text-left mb-1 flex items-center gap-2 w-full"
 	>
 		{#if iconComponent}
-			{@const Component: Component<IconComponentProps> = iconComponent}
+			{const Component: Component<IconComponentProps> = $derived(iconComponent)}
 			<!-- Labelled only when the editor gave it a meaning; otherwise the title says it all -->
 			<Component
 				size={iconSize}

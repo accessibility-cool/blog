@@ -19,11 +19,14 @@
 	);
 </script>
 
-<!-- Error page with accessibility considerations -->
+<svelte:head>
+	<title>{errorTitle} — Accessibility.cool</title>
+</svelte:head>
+
+<!-- Rendered inside the layout's <main>, so no landmark role of its own -->
 <section
 	class="col-span-12 col-start-1 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4 animate-entry"
 	style="--d: 100ms"
-	role="main"
 	aria-labelledby="error-title"
 	aria-describedby="error-message"
 >
@@ -45,7 +48,7 @@
 		<div class="text-center">
 			<a
 				href={resolve('/')}
-				class="inline-flex items-center px-6 py-3 bg-foreground text-background rounded-lg hover:bg-foreground/90 transition-colors focus:outline-none focus:ring-2 focus:ring-foreground focus:ring-offset-2"
+				class="inline-flex items-center px-6 py-3 bg-foreground text-background rounded-lg hover:bg-foreground/90 transition-colors"
 			>
 				Go back home
 			</a>

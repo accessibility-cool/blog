@@ -103,3 +103,5 @@ jobs:
             # The Playwright webServer builds the site (packages ship as source) and previews it
             - name: Playwright
               run: pnpm --filter a11y.cool-website test:integration
+
+    # Accessibility gate (axe + keyboard + svelte-check a11y): see a11y.yml / a11y/README.md
