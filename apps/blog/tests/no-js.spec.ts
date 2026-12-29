@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import a11yConfig from '../../../a11y.config.ts';
 import { targets } from '../../../a11y/routes.ts';
 
-/** Content must never depend on JS to become visible: animated sections start hidden only when scripting runs. */
+/** Content must never depend on JS to become visible: the entry animation is CSS only, on every audited route. */
 
 // The root package is CommonJS, so from this ESM app the config's module.exports arrives as `default`.
 const config = (a11yConfig as { default?: typeof a11yConfig }).default ?? a11yConfig;
@@ -18,33 +18,19 @@ test.describe('JS disabled', () => {
 			for (const landmark of ['header', 'main', 'footer']) {
 				await expect(page.locator(landmark).first()).toBeVisible();
 			}
-			const animated = page.locator('[class*="animate-initial"]');
+			const animated = page.locator('.animate-entry');
 			await expect(animated.first()).toBeAttached();
 			// toBeVisible ignores opacity, so check every animated element (incl. landmark wrappers) directly.
-			const hidden = await animated.evaluateAll((nodes) =>
-				nodes
-					.filter((el) => {
-						const style = getComputedStyle(el);
-						return style.opacity !== '1' || style.transform !== 'none';
-					})
-					.map((el) => el.outerHTML.slice(0, 100))
-			);
-			expect(hidden).toEqual([]);
+			for (const element of await animated.all()) {
+				await expect(element).toHaveCSS('opacity', '1');
+			}
 		});
 	}
 });
 
 test('with JS the animations still play', async ({ page }) => {
 	await page.goto('/');
-	const header = page.locator('header').first();
-	await expect(header).toHaveClass(/animate-fly-in-up/);
-	await expect(header).not.toHaveClass(/animate-initial/);
-	await expect(page.locator('footer').locator('..')).toHaveClass(/animate-fly-in-up/);
-	// The hidden starting state still applies when scripting runs.
-	const initialOpacity = await page.evaluate(() => {
-		const probe = document.body.appendChild(document.createElement('div'));
-		probe.className = 'animate-initial';
-		return getComputedStyle(probe).opacity;
-	});
-	expect(initialOpacity).toBe('0');
+	for (const element of [page.locator('header').first(), page.locator('footer').locator('..')]) {
+		await expect(element).toHaveCSS('animation-name', 'fly-in-up');
+	}
 });

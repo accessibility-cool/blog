@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { animate, getAnimateInitialClass } from '@a11y.cool/utils';
-
 	type Props = {
 		entryDelay?: number;
 	};
@@ -8,13 +6,9 @@
 	let { entryDelay = 500 }: Props = $props();
 
 	const year: number = new Date().getFullYear();
-	const animateInitial = getAnimateInitialClass();
 </script>
 
-<div
-	class="col-span-12 {animateInitial}"
-	{@attach animate({ delay: entryDelay, triggerOnMount: true })}
->
+<div class="col-span-12 animate-entry" style="--d: {entryDelay}ms">
 	<hr class="mt-20 md:mt-32 lg:mt-40 border-t border-border-input sm:mb-6 mb-1 w-full" />
 
 	<footer class="grid grid-cols-12 gap-4 md:gap-3 sm:gap-2 xs:gap-1 py-6">

@@ -32,7 +32,6 @@
 		copyButton = false
 	}: { code?: string; language?: string; copyButton?: boolean } = $props();
 
-	let highlighted = $state('');
 	let copied = $state(false);
 
 	const handleCopy = () => {
@@ -48,20 +47,15 @@
 		});
 	};
 
-	$effect(() => {
-		if (!code) {
-			highlighted = '';
-			return;
-		}
-		let lang = language?.toLowerCase() || '';
-		if (!lang || !hljs.getLanguage(lang)) {
-			// Try to auto-detect
-			const auto = hljs.highlightAuto(code);
-			highlighted = auto.value;
-		} else {
-			highlighted = hljs.highlight(code, { language: lang }).value;
-		}
-	});
+	// $derived, not $effect: effects never run during SSR, so the prerendered <code>
+	// was empty until hydration. hljs escapes the source, so {@html} stays safe.
+	const highlight = (source: string, lang: string): string => {
+		if (!source) return '';
+		if (lang && hljs.getLanguage(lang)) return hljs.highlight(source, { language: lang }).value;
+		return hljs.highlightAuto(source).value;
+	};
+
+	let highlighted = $derived(highlight(code, language?.toLowerCase() ?? ''));
 </script>
 
 <div class="code-block mb-4 rounded-2xl border-2 border-code-block-border">

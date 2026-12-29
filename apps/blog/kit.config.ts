@@ -17,6 +17,17 @@ export const kitOptions = {
 	},
 	// Publishes to `build/` (the adapter default) — see netlify.toml
 	adapter: adapter(),
+	// Inline small CSS files into the HTML: saves a render-blocking request on first paint
+	inlineStyleThreshold: 2048,
+	paths: {
+		/*
+		 * The origin prerendered pages are built for (canonical, og:url, JSON-LD @ids;
+		 * otherwise http://sveltekit-prerender). Kit also checks non-GET remote calls
+		 * and form posts against it — there are none today; add the preview origins
+		 * to `csrf` before adding a form, or deploy previews will reject it.
+		 */
+		origin: 'https://accessibility.cool'
+	},
 	/**
 	 * The page CSP. Kit adds a per-request nonce (or a hash, for prerendered
 	 * pages) to its own inline scripts, so `script-src` needs no
@@ -27,8 +38,10 @@ export const kitOptions = {
 	 * replayed on hydration. 'unsafe-hashes' allows exactly that handler text and
 	 * no other inline handler. Regenerate if Svelte changes it:
 	 * printf '%s' 'this.__e=event' | openssl dgst -sha256 -binary | base64
-	 * Every other security header, and the CSP for non-HTML responses, is set in
-	 * src/hooks.server.ts.
+	 * Server-rendered pages get it as a header; prerendered pages as a `<meta>` tag
+	 * with hashes, which cannot carry `frame-ancestors` — `_headers` adds that, and
+	 * the other security headers, for them. Every other security header, and the
+	 * CSP for non-HTML responses, is set in src/hooks.server.ts.
 	 */
 	csp: {
 		mode: 'auto',
