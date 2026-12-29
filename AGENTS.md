@@ -220,13 +220,12 @@ Agents may use git, including committing, pushing, and creating pull requests.
 
 - `dev` is the integration branch — feature work and dependency updates land here first. Create PRs
   against `dev` unless the user says otherwise.
-- `main` is fast-forwarded from `dev`; it is checked out in a **separate worktree** at
-  `/Users/simon/Development/accessibility.cool/blog`, so `git checkout main` fails elsewhere. Push the
-  ref directly (`git push origin dev:main`).
+- `main` is updated from `dev` through a release PR (`gh pr create --base main --head dev`), merged with
+  a merge commit — never by pushing `dev:main`. It is checked out in a **separate worktree** at
+  `/Users/simon/Development/accessibility.cool/blog`, so `git checkout main` fails elsewhere.
 - Commit and push when the user asks. Write clear, scoped commit messages.
 - Avoid history-rewriting operations (`git reset --hard`, `git rebase`, force-push) unless the user
-  explicitly asks. Never force-push `main` or `dev` — if a fast-forward is not possible, stop and
-  report.
+  explicitly asks. Never force-push `main` or `dev`.
 - Don't rename the current branch unless the user explicitly tells you to.
 
 ## Maintaining These Instructions
